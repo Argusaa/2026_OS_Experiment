@@ -4,6 +4,7 @@ MODE := release
 KERNEL_ELF := target/$(TARGET)/$(MODE)/os
 KERNEL_BIN := $(KERNEL_ELF).bin
 DISASM_TMP := target/$(TARGET)/$(MODE)/asm
+USER_DIR := ../user
 
 # BOARD
 SBI ?= opensbi
@@ -30,8 +31,11 @@ env:
 $(KERNEL_BIN): kernel
 	@$(OBJCOPY) $(KERNEL_ELF) --strip-all -O binary $@
 
-kernel:
+kernel: user
 	@cargo build --release
+
+user:
+	@$(MAKE) -C $(USER_DIR) build
 
 clean:
 	@cargo clean
@@ -57,4 +61,4 @@ debug: build
 		tmux split-window -h "riscv64-unknown-elf-gdb -ex 'file $(KERNEL_ELF)' -ex 'set arch riscv:rv64' -ex 'target remote localhost:1234'" && \
 		tmux -2 attach-session -d
 
-.PHONY: build env kernel clean disasm disasm-vim run
+.PHONY: build env kernel user clean disasm disasm-vim run

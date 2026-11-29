@@ -11,6 +11,7 @@ const MOD: u32 = 10007;
 
 #[unsafe(no_mangle)]
 fn main() -> i32 {
+    println!("Test power start.");
     let mut pow = [0u32; SIZE];
     let mut index: usize = 0;
     pow[index] = 1;

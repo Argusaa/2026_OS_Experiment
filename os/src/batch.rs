@@ -72,7 +72,9 @@ impl AppManagerInner {
         for index in 0..self.num_app {
             println!(
                 "[kernel] app_{} [{:#x}, {:#x})",
-                index, self.app_start[index], self.app_start[index + 1]
+                index,
+                self.app_start[index],
+                self.app_start[index + 1]
             );
         }
     }
@@ -95,9 +97,8 @@ impl AppManagerInner {
                 self.app_start[app_id + 1] - self.app_start[app_id],
             )
         };
-        let app_dst = unsafe {
-            core::slice::from_raw_parts_mut(APP_BASE_ADDRESS as *mut u8, app_src.len())
-        };
+        let app_dst =
+            unsafe { core::slice::from_raw_parts_mut(APP_BASE_ADDRESS as *mut u8, app_src.len()) };
         app_dst.copy_from_slice(app_src);
         unsafe {
             asm!("fence.i");
@@ -125,8 +126,7 @@ pub fn init() {
     }
 
     let mut app_start = [0usize; MAX_APP_NUM + 1];
-    let start_values =
-        unsafe { core::slice::from_raw_parts(num_app_ptr.add(1), num_app + 1) };
+    let start_values = unsafe { core::slice::from_raw_parts(num_app_ptr.add(1), num_app + 1) };
     app_start[..=num_app].copy_from_slice(start_values);
 
     let manager = AppManager {

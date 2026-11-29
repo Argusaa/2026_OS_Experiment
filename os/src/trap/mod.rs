@@ -51,10 +51,8 @@ pub fn trap_handler(context: &mut TrapContext) -> &mut TrapContext {
     match scause {
         USER_ENV_CALL => {
             context.sepc += 4;
-            context.x[10] = syscall(
-                context.x[17],
-                [context.x[10], context.x[11], context.x[12]],
-            ) as usize;
+            context.x[10] =
+                syscall(context.x[17], [context.x[10], context.x[11], context.x[12]]) as usize;
         }
         STORE_ACCESS_FAULT | STORE_PAGE_FAULT => {
             println!("[kernel] PageFault in application, core dumped.");
@@ -65,10 +63,7 @@ pub fn trap_handler(context: &mut TrapContext) -> &mut TrapContext {
             run_next_app();
         }
         _ => {
-            panic!(
-                "Unsupported trap {:#x}, stval = {:#x}!",
-                scause, stval
-            );
+            panic!("Unsupported trap {:#x}, stval = {:#x}!", scause, stval);
         }
     }
     context
