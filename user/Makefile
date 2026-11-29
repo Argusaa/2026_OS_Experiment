@@ -11,9 +11,7 @@ OBJCOPY := rust-objcopy --binary-architecture=riscv64
 
 elf:
 	@cargo build --release
-	@echo $(APPS)
-	@echo $(ELFS)
-	@echo $(BINS)
+	@echo "Applications: $(words $(APPS))"
 
 binary: elf
 	@$(foreach elf,$(ELFS),$(OBJCOPY) $(elf) --strip-all -O binary $(elf).bin;)
