@@ -1,8 +1,8 @@
 use core::arch::asm;
-use core::cell::{RefCell, UnsafeCell};
-use core::mem::MaybeUninit;
+use core::cell::RefCell;
 
 use crate::trap::TrapContext;
+use lazy_static::*;
 
 const MAX_APP_NUM: usize = 16;
 const APP_BASE_ADDRESS: usize = 0x80400000;
@@ -20,9 +20,7 @@ struct AppManagerInner {
     app_start: [usize; MAX_APP_NUM + 1],
 }
 
-struct SyncCell<T>(UnsafeCell<MaybeUninit<T>>);
-
-unsafe impl<T> Sync for SyncCell<T> {}
+unsafe impl Sync for AppManager {}
 
 #[repr(align(4096))]
 struct KernelStack {
@@ -34,13 +32,34 @@ struct UserStack {
     data: [u8; USER_STACK_SIZE],
 }
 
-static APP_MANAGER: SyncCell<AppManager> = SyncCell(UnsafeCell::new(MaybeUninit::uninit()));
 static KERNEL_STACK: KernelStack = KernelStack {
     data: [0; KERNEL_STACK_SIZE],
 };
 static USER_STACK: UserStack = UserStack {
     data: [0; USER_STACK_SIZE],
 };
+
+lazy_static! {
+    static ref APP_MANAGER: AppManager = AppManager {
+        inner: RefCell::new({
+            unsafe extern "C" {
+                fn _num_app();
+            }
+            let num_app_ptr = _num_app as *const () as *const usize;
+            let num_app = unsafe { num_app_ptr.read_volatile() };
+            let mut app_start: [usize; MAX_APP_NUM + 1] = [0; MAX_APP_NUM + 1];
+            let app_start_raw = unsafe {
+                core::slice::from_raw_parts(num_app_ptr.add(1), num_app + 1)
+            };
+            app_start[..=num_app].copy_from_slice(app_start_raw);
+            AppManagerInner {
+                num_app,
+                current_app: 0,
+                app_start,
+            }
+        }),
+    };
+}
 
 impl KernelStack {
     fn get_sp(&self) -> usize {
@@ -60,10 +79,6 @@ impl UserStack {
     fn get_sp(&self) -> usize {
         self.data.as_ptr() as usize + USER_STACK_SIZE
     }
-}
-
-fn app_manager() -> &'static AppManager {
-    unsafe { (*APP_MANAGER.0.get()).assume_init_ref() }
 }
 
 impl AppManagerInner {
@@ -115,48 +130,20 @@ impl AppManagerInner {
 }
 
 pub fn init() {
-    unsafe extern "C" {
-        fn _num_app();
-    }
-
-    let num_app_ptr = _num_app as *const () as *const usize;
-    let num_app = unsafe { num_app_ptr.read_volatile() };
-    if num_app > MAX_APP_NUM {
-        panic!("Too many applications!");
-    }
-
-    let mut app_start = [0usize; MAX_APP_NUM + 1];
-    let start_values = unsafe { core::slice::from_raw_parts(num_app_ptr.add(1), num_app + 1) };
-    app_start[..=num_app].copy_from_slice(start_values);
-
-    let manager = AppManager {
-        inner: RefCell::new(AppManagerInner {
-            num_app,
-            current_app: 0,
-            app_start,
-        }),
-    };
-    unsafe {
-        (APP_MANAGER.0.get() as *mut AppManager).write(manager);
-    }
     print_app_info();
 }
 
 pub fn print_app_info() {
-    app_manager().inner.borrow().print_app_info();
+    APP_MANAGER.inner.borrow().print_app_info();
 }
 
 pub fn run_next_app() -> ! {
-    let current_app = {
-        let inner = app_manager().inner.borrow();
-        let current_app = inner.get_current_app();
-        unsafe {
-            inner.load_app(current_app);
-        }
-        current_app
-    };
+    let current_app = APP_MANAGER.inner.borrow().get_current_app();
+    unsafe {
+        APP_MANAGER.inner.borrow().load_app(current_app);
+    }
 
-    app_manager().inner.borrow_mut().move_to_next_app();
+    APP_MANAGER.inner.borrow_mut().move_to_next_app();
     let context = KERNEL_STACK.push_context(TrapContext::app_init_context(
         APP_BASE_ADDRESS,
         USER_STACK.get_sp(),

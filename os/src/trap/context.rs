@@ -1,11 +1,9 @@
-use core::arch::asm;
-
-const SSTATUS_SPP: usize = 1 << 8;
+use riscv::register::sstatus::{self, SPP, Sstatus};
 
 #[repr(C)]
 pub struct TrapContext {
     pub x: [usize; 32],
-    pub sstatus: usize,
+    pub sstatus: Sstatus,
     pub sepc: usize,
 }
 
@@ -15,11 +13,8 @@ impl TrapContext {
     }
 
     pub fn app_init_context(entry: usize, sp: usize) -> Self {
-        let mut sstatus: usize;
-        unsafe {
-            asm!("csrr {}, sstatus", out(reg) sstatus);
-        }
-        sstatus &= !SSTATUS_SPP;
+        let mut sstatus = sstatus::read();
+        sstatus.set_spp(SPP::User);
 
         let mut context = Self {
             x: [0; 32],
