@@ -2,7 +2,7 @@ mod context;
 
 use core::arch::{asm, global_asm};
 
-use crate::batch::run_next_app;
+//use crate::batch::run_next_app;
 use crate::syscall::syscall;
 
 pub use context::TrapContext;
@@ -56,11 +56,11 @@ pub fn trap_handler(context: &mut TrapContext) -> &mut TrapContext {
         }
         STORE_ACCESS_FAULT | STORE_PAGE_FAULT => {
             println!("[kernel] PageFault in application, core dumped.");
-            run_next_app();
+            //run_next_app();
         }
         ILLEGAL_INSTRUCTION => {
             println!("[kernel] IllegalInstruction in application, core dumped.");
-            run_next_app();
+            //run_next_app();
         }
         _ => {
             panic!("Unsupported trap {:#x}, stval = {:#x}!", scause, stval);

@@ -6,7 +6,7 @@ pub struct TaskContext {
 
 impl TaskContext {
     pub fn goto_restore() -> Self {
-        extern "C" { fn __restore(); }
+        unsafe extern "C" { fn __restore(); }
         Self {
             ra: __restore as *const () as usize,
             s: [0; 12],
