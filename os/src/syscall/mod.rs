@@ -2,7 +2,7 @@ mod fs;
 mod process;
 
 use fs::sys_write;
-use process::{sys_exit, sys_yield};
+use process::{sys_exit, sys_get_time, sys_yield};
 
 const SYSCALL_WRITE: usize = 64;
 const SYSCALL_EXIT: usize = 93;
