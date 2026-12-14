@@ -94,7 +94,7 @@ lazy_static! {
 }
 
 pub fn init_frame_allocator() {
-    extern "C" {
+    unsafe extern "C" {
         fn ekernel();
     }
     FRAME_ALLOCATOR

@@ -23,7 +23,7 @@ pub fn handle_alloc_error(layout: core::alloc::Layout) -> ! {
 pub fn heap_test() {
     use alloc::boxed::Box;
     use alloc::vec::Vec;
-    extern "C" {
+    unsafe extern "C" {
         fn sbss();
         fn ebss();
     }
