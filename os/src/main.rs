@@ -21,6 +21,7 @@ mod loader;
 mod config;
 mod task;
 mod timer;
+mod sync;
 
 global_asm!(include_str!("entry.asm"));
 global_asm!(include_str!("link_app.S"));
@@ -39,7 +40,7 @@ fn clear_bss() {
 pub fn rust_main() -> ! {
     clear_bss();
 	mm::init();
-	
+
     println!("[kernel] Hello, world!");
     trap::init();
     trap::enable_timer_interrupt();
