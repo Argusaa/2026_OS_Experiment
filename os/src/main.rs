@@ -1,8 +1,12 @@
 #![no_std]
 #![no_main]
-
+#![feature(alloc_error_handler)]
+extern crate alloc;
 use core::arch::global_asm;
 
+mod mm;
+
+mm::init();
 #[macro_use]
 mod console;
 mod lang_items;
