@@ -4,6 +4,8 @@ mod address;
 mod frame_allocator;
 mod memory_set;
 
+use address::{VPNRange, StepByOne};
+pub use address::{PhysAddr, VirtAddr, PhysPageNum, VirtPageNum};
 use page_table::{PageTable, PTEFlags};
 pub use frame_allocator::{FrameTracker, frame_alloc};
 pub use page_table::{PageTableEntry, translated_byte_buffer};

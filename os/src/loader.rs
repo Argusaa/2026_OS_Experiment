@@ -1,10 +1,10 @@
 pub fn get_num_app() -> usize {
-    extern "C" { fn _num_app(); }
+    unsafe extern "C" { fn _num_app(); }
     unsafe { (_num_app as *const () as *const usize).read_volatile() }
 }
 
 pub fn get_app_data(app_id: usize) -> &'static [u8] {
-    extern "C" { fn _num_app(); }
+    unsafe extern "C" { fn _num_app(); }
     let num_app_ptr = _num_app as *const () as *const usize;
     let num_app = get_num_app();
     let app_start = unsafe {

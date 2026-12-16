@@ -166,7 +166,7 @@ impl MapArea {
     }
 }
 
-extern "C" {
+unsafe extern "C" {
     fn stext();
     fn etext();
     fn srodata();

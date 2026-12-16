@@ -34,6 +34,10 @@ pub fn init() {
     set_kernel_trap_entry();
 }
 
+pub fn enable_timer_interrupt() {
+    unsafe { sie::set_stimer(); }
+}
+
 fn set_kernel_trap_entry() {
     unsafe {
         stvec::write(trap_from_kernel as *const () as usize, TrapMode::Direct);
