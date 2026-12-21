@@ -7,7 +7,7 @@ DISASM_TMP := target/$(TARGET)/$(MODE)/asm
 USER_DIR := ../user
 
 # BOARD
-SBI ?= opensbi
+SBI ?= rustsbi
 BOOTLOADER := ../bootloader/$(SBI).bin
 
 # KERNEL ENTRY
