@@ -327,6 +327,10 @@ impl MemorySet {
         }
         memory_set
     }
+
+    pub fn recycle_data_pages(&mut self) {
+        self.areas.clear();
+    }
 }
 
 lazy_static! {
