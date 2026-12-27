@@ -1,8 +1,10 @@
 mod context;
+mod pid;
 mod switch;
 mod task;
 
 pub use context::TaskContext;
+pub use pid::{KernelStack, PidHandle, pid_alloc};
 
 
 use crate::loader::{get_num_app, get_app_data};
